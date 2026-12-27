@@ -6,8 +6,8 @@ fn cpu_total_idle() -> Option<(u64,u64)> {
     let line=read("/proc/stat").lines().next()?.to_string();
     let mut n=line.split_whitespace().skip(1).filter_map(|v| v.parse::<u64>().ok());
     let user=n.next()?; let nice=n.next()?; let system=n.next()?; let idle=n.next()?;
-    let iowait=n.next().unwrap_or(0); let irq=n.next().unwrap_or(0); let softirq=n.next().unwrap_or(0);
-    Some((user+nice+system+idle+iowait+irq+softirq, idle+iowait))
+    let iowait=n.next().unwrap_or(0); let irq=n.next().unwrap_or(0); let softirq=n.next().unwrap_or(0); let steal=n.next().unwrap_or(0);
+    Some((user+nice+system+idle+iowait+irq+softirq+steal, idle+iowait))
 }
 fn mem_mb() -> (u64,u64) {
     let m=read("/proc/meminfo");
