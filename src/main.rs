@@ -35,9 +35,11 @@ fn freq_mhz() -> String {
 fn governor() -> String { read("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor") }
 fn process_match(name:&str)->(String,String) {
     if name.is_empty(){return (String::new(),String::new());}
+    let self_pid=std::process::id();
     if let Ok(entries)=fs::read_dir("/proc") {
         for e in entries.flatten() {
             if let Ok(pid)=e.file_name().to_string_lossy().parse::<u32>() {
+                if pid==self_pid { continue; }
                 let comm=read(&format!("/proc/{}/comm",pid));
                 if comm.to_lowercase().contains(&name.to_lowercase()) {
                     let stat=read(&format!("/proc/{}/stat",pid));
